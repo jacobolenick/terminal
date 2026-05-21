@@ -1,0 +1,91 @@
+{
+  "name": "espresso-terminal",
+  "version": "0.1.2",
+  "description": "Espresso Terminal — a friendly terminal for designers",
+  "main": "main.js",
+  "scripts": {
+    "start": "unset ELECTRON_RUN_AS_NODE; electron .",
+    "postinstall": "electron-rebuild -f -w node-pty",
+    "dist": "unset ELECTRON_RUN_AS_NODE; electron-builder --mac",
+    "dist:release": "node scripts/require-developer-id.js && env SKIP_ADHOC_SIGN=1 bash -c 'unset ELECTRON_RUN_AS_NODE; exec electron-builder --mac --config electron-builder.release.json'",
+    "dist:dir": "unset ELECTRON_RUN_AS_NODE; electron-builder --mac --dir",
+    "screenshot:light": "unset ELECTRON_RUN_AS_NODE; electron . --screenshot=light",
+    "screenshot:dark": "unset ELECTRON_RUN_AS_NODE; electron . --screenshot=dark",
+    "screenshots": "npm run screenshot:light && npm run screenshot:dark",
+    "build:bridge": "cd native/EspressoFoundationBridge && swift build -c release",
+    "site:release": "node scripts/copy-dmg-to-site.js"
+  },
+  "author": "",
+  "license": "MIT",
+  "build": {
+    "afterPack": "./scripts/adhoc-sign-after-pack.js",
+    "appId": "com.espresso.terminal",
+    "productName": "Espresso Terminal",
+    "artifactName": "EspressoTerminal-${version}-${arch}.${ext}",
+    "asar": true,
+    "asarUnpack": [
+      "**/node_modules/node-pty/build/Release/pty.node",
+      "**/node_modules/node-pty/build/Release/spawn-helper"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "**/*",
+      "!electron-builder.release.json",
+      "!build/NOTARIZE.txt",
+      "!website",
+      "!dist",
+      "!scripts",
+      "!native/EspressoFoundationBridge/.build/**",
+      "!**/*.md",
+      "!**/node_modules/node-pty/build/**",
+      "**/node_modules/node-pty/build/Release/pty.node",
+      "**/node_modules/node-pty/build/Release/spawn-helper"
+    ],
+    "mac": {
+      "category": "public.app-category.developer-tools",
+      "target": [
+        "dmg"
+      ],
+      "icon": "build/icon.png",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "extendInfo": {
+        "CFBundleDisplayName": "Espresso Terminal",
+        "CFBundleName": "Espresso Terminal"
+      }
+    },
+    "dmg": {
+      "format": "UDZO",
+      "title": "${productName} ${version}",
+      "window": {
+        "width": 540,
+        "height": 380
+      },
+      "contents": [
+        {
+          "x": 140,
+          "y": 180,
+          "type": "file"
+        },
+        {
+          "x": 400,
+          "y": 180,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
+    }
+  },
+  "devDependencies": {
+    "electron": "^28.3.3",
+    "electron-builder": "^24.13.3",
+    "electron-rebuild": "^3.2.9"
+  },
+  "dependencies": {
+    "@xterm/addon-fit": "^0.10.0",
+    "@xterm/xterm": "^5.5.0",
+    "node-pty": "^1.0.0"
+  }
+}

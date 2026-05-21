@@ -1,0 +1,24 @@
+Notarized builds (removes the “Apple could not verify…” / malware warning)
+
+Requirements:
+- Paid Apple Developer Program account
+- “Developer ID Application” certificate in your login keychain (Xcode → Settings → Accounts)
+
+Before running the release build, set ONE of these credential sets in your environment:
+
+  A) App-specific password (simplest for individuals)
+     export APPLE_ID="you@email.com"
+     export APPLE_APP_SPECIFIC_PASSWORD="xxxx-xxxx-xxxx-xxxx"
+
+  B) App Store Connect API key (recommended for CI)
+     export APPLE_API_KEY="/path/to/AuthKey_XXX.p8"
+     export APPLE_API_KEY_ID="..."
+     export APPLE_API_ISSUER="..."
+
+Then from the project root:
+  npm run dist:release
+  npm run site:release
+
+If you only run `npm run dist` without a Developer ID certificate, the DMG is ad-hoc signed and macOS will keep showing the security prompt until you ship a notarized build.
+
+Docs: https://electron.build/code-signing

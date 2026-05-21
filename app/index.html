@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' file: data:; style-src 'self' 'unsafe-inline'; script-src 'self'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Espresso Terminal</title>
+    <link rel="stylesheet" href="../node_modules/@xterm/xterm/css/xterm.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="../node_modules/@xterm/xterm/lib/xterm.js"></script>
+    <script src="../node_modules/@xterm/addon-fit/lib/addon-fit.js"></script>
+  </head>
+  <body>
+    <div class="app" data-theme="light">
+      <header class="titlebar" role="banner">
+        <div class="titlebar-drag"></div>
+        <div class="titlebar-inner">
+          <div class="brand">
+            <h1 class="visually-hidden">Espresso Terminal</h1>
+            <img class="brand-logo" alt="" decoding="async" />
+            <p class="brand-tagline">Terminal, without the intimidation</p>
+          </div>
+        </div>
+      </header>
+
+      <div class="layout">
+        <aside class="sidebar" aria-label="Help and shortcuts">
+          <section class="panel">
+            <h2 class="panel-title">Start here</h2>
+            <p class="panel-copy">
+              Type what you need in plain language-friendly steps. Optional
+              on-device Apple Intelligence can suggest commands; otherwise
+              offline hints cover common tasks. Nothing you type is sent to
+              Espresso—only to your shell on this Mac (same idea as Terminal).
+            </p>
+          </section>
+
+          <section class="panel" id="plainLanguagePanel">
+            <h2 class="panel-title">Plain language</h2>
+            <p class="panel-copy">
+              Describe what you want in everyday words. You get one suggested
+              command to review—then paste it into the live shell or copy it.
+            </p>
+            <div id="appleIntelBlock" class="ai-consent" hidden>
+              <label class="ai-toggle">
+                <input type="checkbox" id="aiEnabled" />
+                <span class="ai-toggle-text"
+                  >Use Apple Intelligence (on-device) when this Mac supports
+                  it</span>
+              </label>
+              <p class="panel-hint ai-disclaimer">
+                Uses Apple’s on-device model where available. Your wording is
+                processed on this Mac—not sent to Espresso’s servers. Turn off
+                anytime.
+              </p>
+              <p id="nlBridgeWarn" class="panel-hint" hidden>
+                This app bundle doesn’t include the on-device helper yet—you’ll
+                still get offline hints, or reinstall a build that bundles it.
+              </p>
+            </div>
+            <p id="aiOfflineHint" class="panel-hint" hidden>
+              On Mac, you can opt in to on-device Apple Intelligence for richer
+              suggestions. This build still gives offline hints everywhere.
+            </p>
+            <label class="visually-hidden" for="nlInput">Plain language request</label>
+            <textarea
+              id="nlInput"
+              class="nl-input"
+              rows="3"
+              placeholder="Example: Open my Desktop folder in Finder"
+              spellcheck="true"
+            ></textarea>
+            <div class="nl-actions">
+              <button type="button" class="btn-ghost nl-suggest-btn" id="nlSuggestBtn">
+                Suggest command
+              </button>
+            </div>
+            <div id="nlResult" class="nl-result" hidden>
+              <p class="nl-result-label">Suggested command</p>
+              <pre class="nl-command" id="nlCommand"></pre>
+              <p class="panel-hint nl-source" id="nlSource"></p>
+              <div class="nl-result-actions">
+                <button type="button" class="btn-ghost" id="nlApplyBtn">
+                  Paste into terminal
+                </button>
+                <button type="button" class="btn-ghost" id="nlCopyBtn">Copy</button>
+              </div>
+            </div>
+            <p id="nlError" class="nl-error" hidden></p>
+          </section>
+
+          <section class="panel" id="shellPanel">
+            <h2 class="panel-title">Shell</h2>
+            <p class="panel-hint">
+              New tabs use this shell. Open tabs keep their current session.
+            </p>
+            <label class="visually-hidden" for="shellSelect">Shell for new tabs</label>
+            <select id="shellSelect" class="shell-select">
+              <option value="auto">Auto (system login shell)</option>
+              <option value="bash">bash</option>
+              <option value="zsh">zsh</option>
+            </select>
+          </section>
+
+          <section class="panel">
+            <h2 class="panel-title">Try these</h2>
+            <p class="panel-hint">Tap to paste into the line below the cursor</p>
+            <div class="chips" role="group" aria-label="Suggested commands">
+              <button type="button" class="chip" data-cmd="pwd">
+                Where am I?
+                <span class="chip-meta">pwd</span>
+              </button>
+              <button type="button" class="chip" data-cmd="ls">
+                List files here
+                <span class="chip-meta">ls</span>
+              </button>
+              <button type="button" class="chip" data-cmd="ls -la">
+                List all (detailed)
+                <span class="chip-meta">ls -la</span>
+              </button>
+              <button type="button" class="chip" data-cmd="cd ~">
+                Go to home folder
+                <span class="chip-meta">cd ~</span>
+              </button>
+              <button type="button" class="chip" data-cmd="clear">
+                Clear the screen
+                <span class="chip-meta">clear</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="panel panel-tips">
+            <h2 class="panel-title">Tiny glossary</h2>
+            <ul class="tips">
+              <li><strong>Folder</strong> — also called a “directory” in terminal speak.</li>
+              <li><strong>Prompt</strong> — the line waiting for you to type; press Return to run.</li>
+              <li><strong>~</strong> — shorthand for your home folder.</li>
+            </ul>
+          </section>
+        </aside>
+
+        <main class="main">
+          <div class="shell-card">
+            <div class="shell-toolbar">
+              <div class="shell-toolbar-left">
+                <span class="pill pill-live" aria-live="polite">
+                  <span class="pill-dot" aria-hidden="true"></span>
+                  Live shell
+                </span>
+                <span class="shell-path" id="shellHint">Your home folder</span>
+              </div>
+            </div>
+            <div class="tab-bar" role="tablist" aria-label="Terminal sessions">
+              <div class="tab-list" id="tabList"></div>
+              <button
+                type="button"
+                class="tab-add"
+                id="btnAddTab"
+                title="New tab"
+                aria-label="New tab"
+              >
+                +
+              </button>
+            </div>
+            <div class="terminal-gutter">
+              <div class="terminal-stack" id="terminalStack"></div>
+            </div>
+            <p class="shell-footnote">
+              Tip: <strong>+</strong> opens another session. Close with × (keep at
+              least one tab). Click the terminal to type.
+            </p>
+          </div>
+        </main>
+      </div>
+    </div>
+    <script src="renderer.js"></script>
+  </body>
+</html>
